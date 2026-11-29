@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserController = void 0;
+const userSchema_js_1 = require("../schemas/userSchema.js");
 const server_1 = require("../server");
 exports.UserController = {
     async updateIncome(req, res) {
@@ -42,5 +43,36 @@ exports.UserController = {
             expense: gastosTotal,
             totalGeral: assinaturasTotal + investimentosTotal + gastosTotal,
         });
+    },
+    async updateCapturePreference(req, res) {
+        try {
+            const validation = userSchema_js_1.updateCapturePreferenceSchema.safeParse(req.body);
+            if (!validation.success) {
+                return res.status(400).json({
+                    message: "Dados inválidos",
+                    errors: validation.error.flatten().fieldErrors,
+                });
+            }
+            const { capture_method } = validation.data;
+            const userId = req.user.id;
+            const updatedUser = await server_1.prisma.user.update({
+                where: { id: userId },
+                data: { capture_method },
+                select: {
+                    id: true,
+                    name: true,
+                    email: true,
+                    capture_method: true,
+                },
+            });
+            return res.status(200).json({
+                message: "Preferência de captura atualizada com sucesso",
+                user: updatedUser,
+            });
+        }
+        catch (error) {
+            console.error();
+            return res.status(500).json({ message: "Erro interno do servidor" });
+        }
     },
 };

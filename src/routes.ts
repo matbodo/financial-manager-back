@@ -11,12 +11,13 @@ import { SummaryController } from "./controllers/SummaryController.js";
 import { BudgetController } from "./controllers/BudgetController.js";
 import { ExportController } from "./controllers/ExportController.js";
 import { UserController } from "./controllers/UserController.js";
+import { updateCapturePreferenceSchema } from "./schemas/userSchema.js";
+import { validateSchema } from "./schemas/validateSchema.js";
+import { categorySchema } from "./schemas/categorySchema.js";
 import {
   createExpenseSchema,
   updateExpenseSchema,
 } from "./schemas/expenseSchema.js";
-import { validateSchema } from "./schemas/validateSchema.js";
-import { categorySchema } from "./schemas/categorySchema.js";
 import {
   forgotPasswordSchema,
   resetPasswordSchema,
@@ -61,6 +62,12 @@ router.post("/budgets", authMiddleware, BudgetController.create);
 router.get("/budgets/status", authMiddleware, BudgetController.getStatus);
 
 router.patch("/usuarios/renda", authMiddleware, UserController.updateIncome);
+router.patch(
+  "/usuarios/preferencia-captura",
+  authMiddleware,
+  validateSchema(updateCapturePreferenceSchema),
+  UserController.updateCapturePreference,
+);
 
 router.post("/assinaturas", authMiddleware, SignaturesController.create);
 router.get("/assinaturas", authMiddleware, SignaturesController.list);

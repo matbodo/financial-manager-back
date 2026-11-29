@@ -1,5 +1,7 @@
 import type { Request, Response } from "express";
+import { updateCapturePreferenceSchema } from "../schemas/userSchema.js";
 import { prisma } from "../server";
+import { rmSync } from "fs";
 
 export const UserController = {
   async updateIncome(req: Request, res: Response) {
@@ -51,5 +53,40 @@ export const UserController = {
       expense: gastosTotal,
       totalGeral: assinaturasTotal + investimentosTotal + gastosTotal,
     });
+  },
+
+  async updateCapturePreference(req: Request, res: Response) {
+    try {
+      const validation = updateCapturePreferenceSchema.safeParse(req.body);
+
+      if (!validation.success) {
+        return res.status(400).json({
+          message: "Dados inválidos",
+          errors: validation.error.flatten().fieldErrors,
+        });
+      }
+
+      const { capture_method } = validation.data;
+      const userId = req.user!.id;
+
+      const updatedUser = await prisma.user.update({
+        where: { id: userId },
+        data: { capture_method },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          capture_method: true,
+        },
+      });
+
+      return res.status(200).json({
+        message: "Preferência de captura atualizada com sucesso",
+        user: updatedUser,
+      });
+    } catch (error) {
+      console.error();
+      return res.status(500).json({ message: "Erro interno do servidor" });
+    }
   },
 };

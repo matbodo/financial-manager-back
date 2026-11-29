@@ -24,6 +24,7 @@ model User {
   refresh_tokens      RefreshToken[]
   accounts            Account[]
   credit_cards        CreditCard[]
+  capture_method CaptureMethod @default(MANUAL)
 
   @@map("usuarios")
 }
@@ -202,4 +203,11 @@ model Invoice {
 
   @@unique([credit_card_id, month, year])
   @@map("invoices")
+}
+
+enum CaptureMethod {
+  MANUAL
+  STATEMENT_IMPORT
+  NOTIFICATION_WEBHOOK
+  EMAIL_FORWARD
 }
