@@ -76,7 +76,7 @@ Este documento detalha o plano de ação técnico para a evolução da API do **
 - [x] **Gestão de Contas (`Account`)**
   - [x] Modelar contas no Prisma (ex: Banco Inter, Nubank, Carteira de Dinheiro).
   - [x] Permitir vincular receitas e despesas a uma conta específica com atualização dinâmica de saldo.
-- [ ] **Gestão de Cartões de Crédito**
+- [x] **Gestão de Cartões de Crédito**
   - [x] Modelar controle de faturas (data de fechamento e data de vencimento).
   - [x] Agrupar compras parceladas distribuindo os lançamentos nos meses subsequentes.
 
@@ -86,10 +86,10 @@ Este documento detalha o plano de ação técnico para a evolução da API do **
 
 > **Objetivo:** Oferecer múltiplas formas flexíveis para o usuário registrar os gastos do cartão automaticamente, permitindo que ele escolha o método mais conveniente.
 
-- [ ] **Preferência de Método de Captura**
-  - [ ] Permitir que o usuário configure no perfil qual fluxo prefere utilizar (`MANUAL`, `IMPORTACAO_ARQUIVO` ou `WEBHOOK_NOTIFICACAO`).
+- [x] **Preferência de Método de Captura**
+  - [x] Permitir que o usuário configure no perfil qual fluxo prefere utilizar (`MANUAL`, `IMPORTACAO_ARQUIVO` ou `WEBHOOK_NOTIFICACAO`).
 - [ ] **Opção A — Importação de Fatura por Arquivo (`CSV` e `OFX`)**
-  - [ ] Configurar upload de arquivos na API com `multer` (armazenamento em memória).
+  - [x] Configurar upload de arquivos na API com `multer` (armazenamento em memória).
   - [ ] Integrar parsers para padronização de extratos/faturas em `.csv` (`csv-parse`) e `.ofx` (`ofx-js`).
   - [ ] Criar rota `POST /gastos/importar` para processar e salvar os lançamentos em lote.
   - [ ] Implementar validação anti-duplicidade (verificando hash de data, valor e descrição) para evitar registros repetidos ao reimportar faturas.

@@ -81,6 +81,7 @@ model Expense {
   installment_group_id  String?  
   installment_number    Int?     
   total_installments    Int?
+  external_id           String?
 
   @@index([user_id], map: "user_id")
 }
