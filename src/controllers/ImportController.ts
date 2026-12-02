@@ -1,20 +1,11 @@
-import { createHash } from "node:crypto";
 import type { Request, Response } from "express";
+import { parseStatementFile } from "../utils/statementParser.js";
+import { createHash } from "node:crypto";
 import { prisma } from "../server.js";
 import {
   getClampedDate,
   getStartingInvoicePeriod,
 } from "../utils/installmentHelper.js";
-import { parseStatementFile } from "../utils/statementParser.js";
-
-import { createHash } from "node:crypto";
-import type { Request, Response } from "express";
-import { prisma } from "../server.js";
-import {
-  getClampedDate,
-  getStartingInvoicePeriod,
-} from "../utils/installmentHelper.js";
-import { parseStatementFile } from "../utils/statementParser.js";
 
 function buildExternalId(
   cardId: number,

@@ -4,6 +4,7 @@ exports.router = void 0;
 const express_1 = require("express");
 const rateLimiter_js_1 = require("./middlewares/rateLimiter.js");
 const AuthMiddleware_js_1 = require("./middlewares/AuthMiddleware.js");
+const uploadStatementFile_js_1 = require("./middlewares/uploadStatementFile.js");
 const AuthController_js_1 = require("./controllers/AuthController.js");
 const ExpensesController_js_1 = require("./controllers/ExpensesController.js");
 const SignaturesController_js_1 = require("./controllers/SignaturesController.js");
@@ -20,6 +21,7 @@ const categorySchema_js_1 = require("./schemas/categorySchema.js");
 const expenseSchema_js_1 = require("./schemas/expenseSchema.js");
 const authSchema_js_1 = require("./schemas/authSchema.js");
 const authSchema_js_2 = require("./schemas/authSchema.js");
+const ImportController_js_1 = require("./controllers/ImportController.js");
 const router = (0, express_1.Router)();
 exports.router = router;
 router.get("/health", (_req, res) => {
@@ -42,6 +44,7 @@ router.get("/investimentos", AuthMiddleware_js_1.authMiddleware, InvestimentsCon
 router.put("/investimentos/:id", AuthMiddleware_js_1.authMiddleware, InvestimentsController_js_1.InvestimentsController.update);
 router.delete("/investimentos/:id", AuthMiddleware_js_1.authMiddleware, InvestimentsController_js_1.InvestimentsController.delete);
 router.post("/gastos", AuthMiddleware_js_1.authMiddleware, (0, validateSchema_js_1.validateSchema)(expenseSchema_js_1.createExpenseSchema), ExpensesController_js_1.ExpensesController.create);
+router.post("/gastos/importar", AuthMiddleware_js_1.authMiddleware, uploadStatementFile_js_1.uploadStatementFile, ImportController_js_1.ImportController.importStatement);
 router.get("/gastos", AuthMiddleware_js_1.authMiddleware, ExpensesController_js_1.ExpensesController.list);
 router.put("/gastos/:id", AuthMiddleware_js_1.authMiddleware, (0, validateSchema_js_1.validateSchema)(expenseSchema_js_1.updateExpenseSchema), ExpensesController_js_1.ExpensesController.update);
 router.delete("/gastos/:id", AuthMiddleware_js_1.authMiddleware, ExpensesController_js_1.ExpensesController.delete);

@@ -1,6 +1,7 @@
 import path from "node:path";
 import { parse as parseCsv } from "csv-parse/sync";
 import { parse as parseOfx } from "ofx-js";
+import "multer";
 
 export interface ParsedTransaction {
   name: string;

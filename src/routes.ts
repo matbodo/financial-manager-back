@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authLimiter } from "./middlewares/rateLimiter.js";
 import { authMiddleware } from "./middlewares/AuthMiddleware.js";
+import { uploadStatementFile } from "./middlewares/uploadStatementFile.js";
 import { AuthController } from "./controllers/AuthController.js";
 import { ExpensesController } from "./controllers/ExpensesController.js";
 import { SignaturesController } from "./controllers/SignaturesController.js";
@@ -27,6 +28,7 @@ import {
   loginSchema,
   refreshTokenSchema,
 } from "./schemas/authSchema.js";
+import { ImportController } from "./controllers/ImportController.js";
 
 const router = Router();
 
@@ -88,6 +90,12 @@ router.post(
   authMiddleware,
   validateSchema(createExpenseSchema),
   ExpensesController.create,
+);
+router.post(
+  "/gastos/importar",
+  authMiddleware,
+  uploadStatementFile,
+  ImportController.importStatement,
 );
 router.get("/gastos", authMiddleware, ExpensesController.list);
 router.put(

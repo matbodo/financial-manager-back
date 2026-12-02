@@ -90,8 +90,8 @@ Este documento detalha o plano de ação técnico para a evolução da API do **
   - [x] Permitir que o usuário configure no perfil qual fluxo prefere utilizar (`MANUAL`, `IMPORTACAO_ARQUIVO` ou `WEBHOOK_NOTIFICACAO`).
 - [ ] **Opção A — Importação de Fatura por Arquivo (`CSV` e `OFX`)**
   - [x] Configurar upload de arquivos na API com `multer` (armazenamento em memória).
-  - [ ] Integrar parsers para padronização de extratos/faturas em `.csv` (`csv-parse`) e `.ofx` (`ofx-js`).
-  - [ ] Criar rota `POST /gastos/importar` para processar e salvar os lançamentos em lote.
+  - [x] Integrar parsers para padronização de extratos/faturas em `.csv` (`csv-parse`) e `.ofx` (`ofx-js`).
+  - [x] Criar rota `POST /gastos/importar` para processar e salvar os lançamentos em lote.
   - [ ] Implementar validação anti-duplicidade (verificando hash de data, valor e descrição) para evitar registros repetidos ao reimportar faturas.
 - [ ] **Opção B — Automação em Tempo Real via Push Notification (Webhook)**
   - [ ] Implementar geração e revogação de `API Key` pessoal por usuário para autenticação segura de dispositivos móveis.
