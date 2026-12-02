@@ -1,7 +1,11 @@
 import type { Request, Response } from "express";
 import { updateCapturePreferenceSchema } from "../schemas/userSchema.js";
 import { prisma } from "../server";
-import { rmSync } from "fs";
+import { createHash, randomBytes } from "crypto";
+
+export function hashApiKey(rawKey: string): string {
+  return createHash("sha256").update(rawKey).digest("hex");
+}
 
 export const UserController = {
   async updateIncome(req: Request, res: Response) {
@@ -87,6 +91,56 @@ export const UserController = {
     } catch (error) {
       console.error();
       return res.status(500).json({ message: "Erro interno do servidor" });
+    }
+  },
+
+  async generateApiKey(req: Request, res: Response) {
+    try {
+      const userId = req.user!.id;
+
+      const randomToken = randomBytes(32).toString("hex");
+      const rawApiKey = `gf_live_${randomToken}`;
+      const apiKeyHash = hashApiKey(rawApiKey);
+      const apiKeyPrefix = `${rawApiKey.slice(0, 14)}...`;
+
+      await prisma.user.update({
+        where: { id: userId },
+        data: {
+          api_key_hash: apiKeyHash,
+          api_key_prefix: apiKeyPrefix,
+          api_key_created_at: new Date(),
+        },
+      });
+
+      return res.status(201).json({
+        message:
+          "API Key gerada com sucesso. Guarde-a em local seguro, pois ela não será exibida novamente.",
+        apiKey: rawApiKey,
+        prefix: apiKeyPrefix,
+      });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ message: "Erro ao gerar API Key" });
+    }
+  },
+
+  async revokeApiKey(req: Request, res: Response) {
+    try {
+      const userId = req.user!.id;
+
+      await prisma.user.update({
+        where: { id: userId },
+        data: {
+          api_key_hash: null,
+          api_key_prefix: null,
+          api_key_created_at: null,
+        },
+      });
+
+      return res.status(201).json({ message: "API Key revogada com sucesso" });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ message: "Erro ao revogar API Key" });
     }
   },
 };

@@ -92,7 +92,7 @@ router.post(
   ExpensesController.create,
 );
 router.post(
-  "/gastos/importar",
+  "/gastos/import",
   authMiddleware,
   uploadStatementFile,
   ImportController.importStatement,
@@ -145,5 +145,8 @@ router.post("/contas", authMiddleware, AccountController.create);
 router.get("/contas", authMiddleware, AccountController.list);
 router.put("/contas/:id", authMiddleware, AccountController.update);
 router.delete("/contas/:id", authMiddleware, AccountController.delete);
+
+router.post("/usuarios/api-key", authMiddleware, UserController.generateApiKey);
+router.delete("/usuarios/api-key", authMiddleware, UserController.revokeApiKey);
 
 export { router };

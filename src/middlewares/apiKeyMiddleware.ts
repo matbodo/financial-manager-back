@@ -1,0 +1,36 @@
+import type { NextFunction, Request, Response } from "express";
+import { hashApiKey } from "../controllers/UserController.js";
+import { prisma } from "../server.js";
+
+export async function apiKeyMiddleware(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const rawKey = req.header("x-api-key")?.trim();
+
+    if (!rawKey) {
+      return res
+        .status(401)
+        .json({ message: "Header x-api-key não informado" });
+    }
+
+    const hashedKey = hashApiKey(rawKey);
+
+    const user = await prisma.user.findUnique({
+      where: { api_key_hash: hashedKey },
+      select: { id: true },
+    });
+
+    if (!user) {
+      return res.status(401).json({ message: "API Key inválida ou revogada" });
+    }
+
+    req.user = { id: user.id };
+    return next();
+  } catch (error) {
+    console.error();
+    return res.status(500).json({ message: "Erro interno ao validar API Key" });
+  }
+}

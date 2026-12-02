@@ -24,7 +24,11 @@ model User {
   refresh_tokens      RefreshToken[]
   accounts            Account[]
   credit_cards        CreditCard[]
-  capture_method CaptureMethod @default(MANUAL)
+  capture_method      CaptureMethod   @default(MANUAL)
+
+  api_key_hash          String?       @unique
+  api_key_prefix        String?
+  api_key_created_at    DateTime?
 
   @@map("usuarios")
 }
@@ -76,8 +80,8 @@ model Expense {
   account_id  Int?
   account     Account?  @relation(fields: [account_id], references: [id], onDelete: SetNull)
 
-  invoice_id Int?
-  invoice    Invoice?   @relation(fields: [invoice_id], references: [id], onDelete: SetNull)
+  invoice_id            Int?
+  invoice               Invoice?   @relation(fields: [invoice_id], references: [id], onDelete: SetNull)
   installment_group_id  String?  
   installment_number    Int?     
   total_installments    Int?
