@@ -93,10 +93,10 @@ Este documento detalha o plano de ação técnico para a evolução da API do **
   - [x] Integrar parsers para padronização de extratos/faturas em `.csv` (`csv-parse`) e `.ofx` (`ofx-js`).
   - [x] Criar rota `POST /gastos/importar` para processar e salvar os lançamentos em lote.
   - [x] Implementar validação anti-duplicidade (verificando hash de data, valor e descrição) para evitar registros repetidos ao reimportar faturas.
-- [ ] **Opção B — Automação em Tempo Real via Push Notification (Webhook)**
+- [x] **Opção B — Automação em Tempo Real via Push Notification (Webhook)**
   - [x] Implementar geração e revogação de `API Key` pessoal por usuário para autenticação segura de dispositivos móveis.
   - [x] Criar endpoint `POST /webhooks/notificacao` protegido por middleware de `x-api-key`.
-  - [ ] Desenvolver parser (Regex) para extrair valor, estabelecimento e data a partir do texto das notificações bancárias (compatível com **Atalhos** no iOS e **MacroDroid/Tasker** no Android).
+  - [x] Desenvolver parser (Regex) para extrair valor, estabelecimento e data a partir do texto das notificações bancárias (compatível com **Atalhos** no iOS e **MacroDroid/Tasker** no Android).
 
 ---
 

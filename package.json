@@ -26,6 +26,7 @@
     "nodemailer": "^10.4.0",
     "ofx-js": "^1.1.2",
     "pdfkit": "^0.21.0",
+    "swagger-ui-express": "^5.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -38,6 +39,7 @@
     "@types/node-cron": "^3.0.11",
     "@types/nodemailer": "^8.0.2",
     "@types/pdfkit": "^0.17.7",
+    "@types/swagger-ui-express": "^4.1.8",
     "prisma": "^7.10.1",
     "tsx": "^4.23.12",
     "typescript": "^7.0.2"

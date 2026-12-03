@@ -1,8 +1,10 @@
 import "dotenv/config";
 import cors from "cors";
 import express from "express";
+import swaggerUi from "swagger-ui-express";
 import { router } from "./routes.js";
 import { PrismaClient } from "@prisma/client";
+import { swaggerDocument } from "./docs/swagger.js";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { startSubscriptionJob } from "./jobs/subscriptionJob.js";
 
@@ -51,3 +53,6 @@ app.listen(port, () => {
   console.log(`Server is running on port ${port}`);
   startSubscriptionJob();
 });
+
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+app.get("/docs.json", (_req, res) => res.json(swaggerDocument));
