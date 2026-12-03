@@ -7,5 +7,5 @@ export const webhookNotificationSchema = z.object({
     .min(1, "O campo 'text' com o corpo da notificação é obrigatório"),
   app: z.string().optional(),
   credit_card_id: z.coerce.number().int().positive().optional(),
-  date: z.string().datetime().optional(),
+  date: z.string().optional(),
 });

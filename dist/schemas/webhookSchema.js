@@ -9,5 +9,5 @@ exports.webhookNotificationSchema = zod_1.z.object({
         .min(1, "O campo 'text' com o corpo da notificação é obrigatório"),
     app: zod_1.z.string().optional(),
     credit_card_id: zod_1.z.coerce.number().int().positive().optional(),
-    date: zod_1.z.string().datetime().optional(),
+    date: zod_1.z.string().optional(),
 });

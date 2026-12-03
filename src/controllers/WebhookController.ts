@@ -70,7 +70,15 @@ export const WebhookController = {
         });
       }
 
-      const purchaseDate = date ? new Date(date) : new Date();
+      let purchaseDate = parsedTransaction.date ?? new Date();
+
+      if (date) {
+        const parsedPayloadDate = new Date(date);
+        if (!Number.isNaN(parsedPayloadDate.getTime())) {
+          purchaseDate = parsedPayloadDate;
+        }
+      }
+
       const externalId = buildWebhookExternalId(
         userId!,
         card.id,

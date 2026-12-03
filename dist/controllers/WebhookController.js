@@ -49,7 +49,13 @@ exports.WebhookController = {
                     message: "Cartão de crédito não encontrado para vincular o gasto",
                 });
             }
-            const purchaseDate = date ? new Date(date) : new Date();
+            let purchaseDate = parsedTransaction.date ?? new Date();
+            if (date) {
+                const parsedPayloadDate = new Date(date);
+                if (!Number.isNaN(parsedPayloadDate.getTime())) {
+                    purchaseDate = parsedPayloadDate;
+                }
+            }
             const externalId = buildWebhookExternalId(userId, card.id, purchaseDate, parsedTransaction.name, parsedTransaction.value);
             const alreadyExists = await server_js_1.prisma.expense.findFirst({
                 where: { user_id: userId, external_id: externalId },
