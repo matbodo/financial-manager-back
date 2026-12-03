@@ -1,8 +1,13 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserController = void 0;
+exports.hashApiKey = hashApiKey;
 const userSchema_js_1 = require("../schemas/userSchema.js");
 const server_1 = require("../server");
+const crypto_1 = require("crypto");
+function hashApiKey(rawKey) {
+    return (0, crypto_1.createHash)("sha256").update(rawKey).digest("hex");
+}
 exports.UserController = {
     async updateIncome(req, res) {
         const income = Number(req.body.income);
@@ -73,6 +78,50 @@ exports.UserController = {
         catch (error) {
             console.error();
             return res.status(500).json({ message: "Erro interno do servidor" });
+        }
+    },
+    async generateApiKey(req, res) {
+        try {
+            const userId = req.user.id;
+            const randomToken = (0, crypto_1.randomBytes)(32).toString("hex");
+            const rawApiKey = `gf_live_${randomToken}`;
+            const apiKeyHash = hashApiKey(rawApiKey);
+            const apiKeyPrefix = `${rawApiKey.slice(0, 14)}...`;
+            await server_1.prisma.user.update({
+                where: { id: userId },
+                data: {
+                    api_key_hash: apiKeyHash,
+                    api_key_prefix: apiKeyPrefix,
+                    api_key_created_at: new Date(),
+                },
+            });
+            return res.status(201).json({
+                message: "API Key gerada com sucesso. Guarde-a em local seguro, pois ela não será exibida novamente.",
+                apiKey: rawApiKey,
+                prefix: apiKeyPrefix,
+            });
+        }
+        catch (error) {
+            console.error(error);
+            return res.status(500).json({ message: "Erro ao gerar API Key" });
+        }
+    },
+    async revokeApiKey(req, res) {
+        try {
+            const userId = req.user.id;
+            await server_1.prisma.user.update({
+                where: { id: userId },
+                data: {
+                    api_key_hash: null,
+                    api_key_prefix: null,
+                    api_key_created_at: null,
+                },
+            });
+            return res.status(201).json({ message: "API Key revogada com sucesso" });
+        }
+        catch (error) {
+            console.error(error);
+            return res.status(500).json({ message: "Erro ao revogar API Key" });
         }
     },
 };

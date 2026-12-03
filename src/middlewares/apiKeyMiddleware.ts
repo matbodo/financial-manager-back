@@ -20,14 +20,14 @@ export async function apiKeyMiddleware(
 
     const user = await prisma.user.findUnique({
       where: { api_key_hash: hashedKey },
-      select: { id: true },
+      select: { id: true, email: true },
     });
 
     if (!user) {
       return res.status(401).json({ message: "API Key inválida ou revogada" });
     }
 
-    req.user = { id: user.id };
+    req.user = { id: user.id, email: user.email ?? "" };
     return next();
   } catch (error) {
     console.error();

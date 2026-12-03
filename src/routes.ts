@@ -1,16 +1,18 @@
 import { Router } from "express";
 import { authLimiter } from "./middlewares/rateLimiter.js";
 import { authMiddleware } from "./middlewares/AuthMiddleware.js";
+import { apiKeyMiddleware } from "./middlewares/apiKeyMiddleware.js";
 import { uploadStatementFile } from "./middlewares/uploadStatementFile.js";
-import { AuthController } from "./controllers/AuthController.js";
-import { ExpensesController } from "./controllers/ExpensesController.js";
-import { SignaturesController } from "./controllers/SignaturesController.js";
 import { InvestimentsController } from "./controllers/InvestimentsController.js";
+import { SignaturesController } from "./controllers/SignaturesController.js";
+import { ExpensesController } from "./controllers/ExpensesController.js";
 import { CategoryController } from "./controllers/CategoryController.js";
+import { WebhookController } from "./controllers/WebhookController.js";
 import { AccountController } from "./controllers/AccountController.js";
 import { SummaryController } from "./controllers/SummaryController.js";
 import { BudgetController } from "./controllers/BudgetController.js";
 import { ExportController } from "./controllers/ExportController.js";
+import { AuthController } from "./controllers/AuthController.js";
 import { UserController } from "./controllers/UserController.js";
 import { updateCapturePreferenceSchema } from "./schemas/userSchema.js";
 import { validateSchema } from "./schemas/validateSchema.js";
@@ -148,5 +150,11 @@ router.delete("/contas/:id", authMiddleware, AccountController.delete);
 
 router.post("/usuarios/api-key", authMiddleware, UserController.generateApiKey);
 router.delete("/usuarios/api-key", authMiddleware, UserController.revokeApiKey);
+
+router.post(
+  "/webhooks/notificacao",
+  apiKeyMiddleware,
+  WebhookController.handleNotification,
+);
 
 export { router };
