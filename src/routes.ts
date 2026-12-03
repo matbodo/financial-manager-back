@@ -5,11 +5,14 @@ import { apiKeyMiddleware } from "./middlewares/apiKeyMiddleware.js";
 import { uploadStatementFile } from "./middlewares/uploadStatementFile.js";
 import { InvestimentsController } from "./controllers/InvestimentsController.js";
 import { SignaturesController } from "./controllers/SignaturesController.js";
+import { CreditCardController } from "./controllers/CreditCardController.js";
 import { ExpensesController } from "./controllers/ExpensesController.js";
 import { CategoryController } from "./controllers/CategoryController.js";
 import { WebhookController } from "./controllers/WebhookController.js";
+import { InvoiceController } from "./controllers/InvoiceController.js";
 import { AccountController } from "./controllers/AccountController.js";
 import { SummaryController } from "./controllers/SummaryController.js";
+import { ImportController } from "./controllers/ImportController.js";
 import { BudgetController } from "./controllers/BudgetController.js";
 import { ExportController } from "./controllers/ExportController.js";
 import { AuthController } from "./controllers/AuthController.js";
@@ -24,13 +27,14 @@ import {
 import {
   forgotPasswordSchema,
   resetPasswordSchema,
-} from "./schemas/authSchema.js";
-import {
+  refreshTokenSchema,
   registerSchema,
   loginSchema,
-  refreshTokenSchema,
 } from "./schemas/authSchema.js";
-import { ImportController } from "./controllers/ImportController.js";
+import {
+  createCreditCardSchema,
+  updateCreditCardSchema,
+} from "./schemas/creditCardSchema.js";
 
 const router = Router();
 
@@ -94,7 +98,7 @@ router.post(
   ExpensesController.create,
 );
 router.post(
-  "/gastos/import",
+  "/gastos/importar",
   authMiddleware,
   uploadStatementFile,
   ImportController.importStatement,
@@ -112,6 +116,29 @@ router.delete(
   authMiddleware,
   ExpensesController.deleteInstallmentGroup,
 );
+
+router.post(
+  "/cartoes",
+  authMiddleware,
+  validateSchema(createCreditCardSchema),
+  CreditCardController.create,
+);
+router.get("/cartoes", authMiddleware, CreditCardController.list);
+router.put(
+  "/cartoes/:id",
+  authMiddleware,
+  validateSchema(updateCreditCardSchema),
+  CreditCardController.update,
+);
+router.delete("/cartoes/:id", authMiddleware, CreditCardController.delete);
+
+router.get(
+  "/cartoes/:cardId/faturas",
+  authMiddleware,
+  InvoiceController.listByCard,
+);
+router.get("/faturas/:id", authMiddleware, InvoiceController.getById);
+router.patch("/faturas/:id/pagar", authMiddleware, InvoiceController.pay);
 
 router.post(
   "/categorias",

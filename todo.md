@@ -88,7 +88,7 @@ Este documento detalha o plano de ação técnico para a evolução da API do **
 
 - [x] **Preferência de Método de Captura**
   - [x] Permitir que o usuário configure no perfil qual fluxo prefere utilizar (`MANUAL`, `IMPORTACAO_ARQUIVO` ou `WEBHOOK_NOTIFICACAO`).
-- [ ] **Opção A — Importação de Fatura por Arquivo (`CSV` e `OFX`)**
+- [x] **Opção A — Importação de Fatura por Arquivo (`CSV` e `OFX`)**
   - [x] Configurar upload de arquivos na API com `multer` (armazenamento em memória).
   - [x] Integrar parsers para padronização de extratos/faturas em `.csv` (`csv-parse`) e `.ofx` (`ofx-js`).
   - [x] Criar rota `POST /gastos/importar` para processar e salvar os lançamentos em lote.
@@ -104,8 +104,8 @@ Este documento detalha o plano de ação técnico para a evolução da API do **
 
 > **Objetivo:** Manter o código testável, documentado e monitorado no Render.
 
-- [ ] **Documentação da API com Swagger/OpenAPI**
-  - [ ] Configurar `swagger-ui-express` para documentar todos os endpoints, corpos de requisição e respostas.
+- [x] **Documentação da API com Swagger/OpenAPI**
+  - [x] Configurar `swagger-ui-express` para documentar todos os endpoints, corpos de requisição e respostas.
 - [ ] **Testes Automatizados**
   - [ ] Configurar ambiente de testes com `Jest` ou `Vitest` + `Supertest`.
   - [ ] Escrever testes unitários para a lógica de autenticação e controllers.

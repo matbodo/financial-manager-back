@@ -7,8 +7,10 @@ exports.prisma = void 0;
 require("dotenv/config");
 const cors_1 = __importDefault(require("cors"));
 const express_1 = __importDefault(require("express"));
+const swagger_ui_express_1 = __importDefault(require("swagger-ui-express"));
 const routes_js_1 = require("./routes.js");
 const client_1 = require("@prisma/client");
+const swagger_js_1 = require("./docs/swagger.js");
 const adapter_mariadb_1 = require("@prisma/adapter-mariadb");
 const subscriptionJob_js_1 = require("./jobs/subscriptionJob.js");
 if (!process.env.JWT_SECRET) {
@@ -45,3 +47,5 @@ app.listen(port, () => {
     console.log(`Server is running on port ${port}`);
     (0, subscriptionJob_js_1.startSubscriptionJob)();
 });
+app.use("/docs", swagger_ui_express_1.default.serve, swagger_ui_express_1.default.setup(swagger_js_1.swaggerDocument));
+app.get("/docs.json", (_req, res) => res.json(swagger_js_1.swaggerDocument));
