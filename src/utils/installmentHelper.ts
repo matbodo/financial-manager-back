@@ -1,10 +1,15 @@
 import { lte } from "zod";
 
-export function getClampedDate(year: number, month: number, day: number): Date {
-  const lastDayOfMonth = new Date(year, month, 0).getDate();
-  const safeDay = Math.min(day, lastDayOfMonth);
-
-  return new Date(year, month, safeDay, 12, 0, 0);
+export function getClampedDate(
+  year: number,
+  month: number,
+  day: number,
+  hour = 12,
+  minute = 0,
+): Date {
+  const lastDayOfMonth = new Date(year, month + 1, 0).getDate();
+  const clampedDay = Math.min(day, lastDayOfMonth);
+  return new Date(year, month, clampedDay, hour, minute, 0);
 }
 
 export function getStartingInvoicePeriod(

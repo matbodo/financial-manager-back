@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.router = void 0;
 const express_1 = require("express");
+const server_js_1 = require("./server.js");
 const rateLimiter_js_1 = require("./middlewares/rateLimiter.js");
 const AuthMiddleware_js_1 = require("./middlewares/AuthMiddleware.js");
 const apiKeyMiddleware_js_1 = require("./middlewares/apiKeyMiddleware.js");
@@ -77,3 +78,22 @@ router.delete("/contas/:id", AuthMiddleware_js_1.authMiddleware, AccountControll
 router.post("/usuarios/api-key", AuthMiddleware_js_1.authMiddleware, UserController_js_1.UserController.generateApiKey);
 router.delete("/usuarios/api-key", AuthMiddleware_js_1.authMiddleware, UserController_js_1.UserController.revokeApiKey);
 router.post("/webhooks/notificacao", apiKeyMiddleware_js_1.apiKeyMiddleware, WebhookController_js_1.WebhookController.handleNotification);
+router.get("/health", async (_req, res) => {
+    try {
+        await server_js_1.prisma.$queryRaw `SELECT 1`;
+        return res.status(200).json({
+            status: "ok",
+            database: "connected",
+            uptime: Math.floor(process.uptime()),
+            timestamp: new Date().toISOString(),
+        });
+    }
+    catch (error) {
+        console.error("Healthcheck database failure:", error);
+        return res.status(503).json({
+            status: "error",
+            database: "disconnected",
+            timestamp: new Date().toISOString(),
+        });
+    }
+});

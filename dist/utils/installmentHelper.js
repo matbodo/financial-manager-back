@@ -4,10 +4,10 @@ exports.getClampedDate = getClampedDate;
 exports.getStartingInvoicePeriod = getStartingInvoicePeriod;
 exports.addMonthsToPeriod = addMonthsToPeriod;
 exports.splitInstallments = splitInstallments;
-function getClampedDate(year, month, day) {
-    const lastDayOfMonth = new Date(year, month, 0).getDate();
-    const safeDay = Math.min(day, lastDayOfMonth);
-    return new Date(year, month, safeDay, 12, 0, 0);
+function getClampedDate(year, month, day, hour = 12, minute = 0) {
+    const lastDayOfMonth = new Date(year, month + 1, 0).getDate();
+    const clampedDay = Math.min(day, lastDayOfMonth);
+    return new Date(year, month, clampedDay, hour, minute, 0);
 }
 function getStartingInvoicePeriod(purchaseDate, closingDay) {
     let month = purchaseDate.getMonth() + 1;

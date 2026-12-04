@@ -58,6 +58,37 @@ exports.swaggerDocument = {
                     message: { type: "string", example: "Mensagem descritiva do erro" },
                 },
             },
+            CreditCard: {
+                type: "object",
+                properties: {
+                    id: { type: "integer", example: 2 },
+                    name: { type: "string", example: "Nubank Ultravioleta" },
+                    limit: { type: "string", example: "5000.00" },
+                    closing_day: { type: "integer", example: 5 },
+                    due_day: { type: "integer", example: 12 },
+                    color: { type: "string", example: "#820ad1" },
+                    user_id: { type: "integer", example: 1 },
+                    account_id: { type: "integer", nullable: true, example: null },
+                },
+            },
+            Invoice: {
+                type: "object",
+                properties: {
+                    id: { type: "integer", example: 8 },
+                    month: { type: "integer", example: 12 },
+                    year: { type: "integer", example: 2026 },
+                    closing_date: { type: "string", format: "date-time" },
+                    due_date: { type: "string", format: "date-time" },
+                    total_amount: { type: "string", example: "19.90" },
+                    status: {
+                        type: "string",
+                        enum: ["OPEN", "CLOSED", "PAID"],
+                        example: "OPEN",
+                    },
+                    paid_at: { type: "string", format: "date-time", nullable: true },
+                    credit_card_id: { type: "integer", example: 2 },
+                },
+            },
             Expense: {
                 type: "object",
                 properties: {
@@ -294,6 +325,177 @@ exports.swaggerDocument = {
                         description: "Arquivo processado, mas todos os itens já existiam (duplicados)",
                     },
                     "400": { description: "Arquivo ausente ou formato não suportado" },
+                },
+            },
+        },
+        "/cartoes": {
+            get: {
+                tags: ["Cartões & Faturas"],
+                summary: "Lista os cartões de crédito do usuário",
+                security: [{ bearerAuth: [] }],
+                responses: {
+                    "200": {
+                        description: "Lista de cartões",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "array",
+                                    items: { $ref: "#/components/schemas/CreditCard" },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+            post: {
+                tags: ["Cartões & Faturas"],
+                summary: "Cadastra um novo cartão de crédito",
+                security: [{ bearerAuth: [] }],
+                requestBody: {
+                    required: true,
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: "object",
+                                required: ["name", "limit", "closing_day", "due_day"],
+                                properties: {
+                                    name: { type: "string", example: "Nubank Ultravioleta" },
+                                    limit: { type: "number", example: 5000 },
+                                    closing_day: { type: "integer", example: 5 },
+                                    due_day: { type: "integer", example: 12 },
+                                    color: { type: "string", example: "#820ad1" },
+                                    account_id: {
+                                        type: "integer",
+                                        nullable: true,
+                                        example: null,
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+                responses: {
+                    "201": { description: "Cartão criado com sucesso" },
+                    "400": { description: "Dados inválidos" },
+                },
+            },
+        },
+        "/cartoes/{id}": {
+            put: {
+                tags: ["Cartões & Faturas"],
+                summary: "Atualiza um cartão de crédito",
+                security: [{ bearerAuth: [] }],
+                parameters: [
+                    {
+                        name: "id",
+                        in: "path",
+                        required: true,
+                        schema: { type: "integer" },
+                    },
+                ],
+                requestBody: {
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: "object",
+                                properties: {
+                                    name: { type: "string" },
+                                    limit: { type: "number" },
+                                    closing_day: { type: "integer" },
+                                    due_day: { type: "integer" },
+                                    color: { type: "string" },
+                                },
+                            },
+                        },
+                    },
+                },
+                responses: {
+                    "200": { description: "Cartão atualizado" },
+                    "404": { description: "Cartão não encontrado" },
+                },
+            },
+            delete: {
+                tags: ["Cartões & Faturas"],
+                summary: "Remove um cartão de crédito e suas faturas",
+                security: [{ bearerAuth: [] }],
+                parameters: [
+                    {
+                        name: "id",
+                        in: "path",
+                        required: true,
+                        schema: { type: "integer" },
+                    },
+                ],
+                responses: {
+                    "200": { description: "Cartão removido" },
+                    "404": { description: "Cartão não encontrado" },
+                },
+            },
+        },
+        "/cartoes/{cardId}/faturas": {
+            get: {
+                tags: ["Cartões & Faturas"],
+                summary: "Lista todas as faturas de um cartão",
+                security: [{ bearerAuth: [] }],
+                parameters: [
+                    {
+                        name: "cardId",
+                        in: "path",
+                        required: true,
+                        schema: { type: "integer" },
+                    },
+                ],
+                responses: {
+                    "200": {
+                        description: "Faturas do cartão",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "array",
+                                    items: { $ref: "#/components/schemas/Invoice" },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        "/faturas/{id}": {
+            get: {
+                tags: ["Cartões & Faturas"],
+                summary: "Detalha uma fatura e seus lançamentos",
+                security: [{ bearerAuth: [] }],
+                parameters: [
+                    {
+                        name: "id",
+                        in: "path",
+                        required: true,
+                        schema: { type: "integer" },
+                    },
+                ],
+                responses: {
+                    "200": { description: "Detalhes da fatura com lista de gastos" },
+                    "404": { description: "Fatura não encontrada" },
+                },
+            },
+        },
+        "/faturas/{id}/pagar": {
+            patch: {
+                tags: ["Cartões & Faturas"],
+                summary: "Marca uma fatura como paga",
+                security: [{ bearerAuth: [] }],
+                parameters: [
+                    {
+                        name: "id",
+                        in: "path",
+                        required: true,
+                        schema: { type: "integer" },
+                    },
+                ],
+                responses: {
+                    "200": { description: "Fatura marcada como paga" },
+                    "400": { description: "Fatura já está paga" },
+                    "404": { description: "Fatura não encontrada" },
                 },
             },
         },
