@@ -1,8 +1,8 @@
+import { prisma } from "../server.js";
 import type { Request, Response } from "express";
 import { describe, expect, it, vi } from "vitest";
 import { AccountController } from "../controllers/AccountController.js";
 import { InvoiceController } from "../controllers/InvoiceController.js";
-import { prisma } from "../server.js";
 
 function createMockRes() {
   return {
