@@ -3,7 +3,7 @@ import {
   getClampedDate,
   getStartingInvoicePeriod,
   splitInstallments,
-} from "./installmentHelper.js";
+} from "../utils/installmentHelper.js";
 
 describe("installmentHelper", () => {
   describe("getClampedDate", () => {

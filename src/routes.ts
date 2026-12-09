@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { prisma } from "./server.js";
+import { prisma } from "./server.ts";
 import { authLimiter } from "./middlewares/rateLimiter.js";
 import { authMiddleware } from "./middlewares/AuthMiddleware.js";
 import { apiKeyMiddleware } from "./middlewares/apiKeyMiddleware.js";
@@ -39,8 +39,24 @@ import {
 
 const router = Router();
 
-router.get("/health", (_req, res) => {
-  res.status(200).json({ status: "ok" });
+router.get("/health", async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+
+    return res.status(200).json({
+      status: "ok",
+      database: "connected",
+      uptime: Math.floor(process.uptime()),
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    console.error("Healthcheck database failure:", error);
+    return res.status(503).json({
+      status: "error",
+      database: "disconnected",
+      timestamp: new Date().toISOString(),
+    });
+  }
 });
 
 router.post(
@@ -184,25 +200,5 @@ router.post(
   apiKeyMiddleware,
   WebhookController.handleNotification,
 );
-
-router.get("/health", async (_req, res) => {
-  try {
-    await prisma.$queryRaw`SELECT 1`;
-
-    return res.status(200).json({
-      status: "ok",
-      database: "connected",
-      uptime: Math.floor(process.uptime()),
-      timestamp: new Date().toISOString(),
-    });
-  } catch (error) {
-    console.error("Healthcheck database failure:", error);
-    return res.status(503).json({
-      status: "error",
-      database: "disconnected",
-      timestamp: new Date().toISOString(),
-    });
-  }
-});
 
 export { router };

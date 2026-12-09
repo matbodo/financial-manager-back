@@ -30,29 +30,32 @@ const adapter = new PrismaMariaDb({
 });
 
 const prisma = new PrismaClient({ adapter });
-export { prisma };
 
 const app = express();
 const FRONTEND_URL = "https://financial-manager-dusky.vercel.app";
 
-app.use(express.json());
+// 1. Middlewares globais primeiro
 app.use(
   cors({
     origin: FRONTEND_URL,
   }),
 );
+app.use(express.json());
 
-app.use(router);
-
-const port = Number(process.env.PORT || 3000);
-app.listen(port, () => {
-  console.log(`Server is running on port ${port}`);
-});
-
-app.listen(port, () => {
-  console.log(`Server is running on port ${port}`);
-  startSubscriptionJob();
-});
-
+// 2. Documentação Swagger
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 app.get("/docs.json", (_req, res) => res.json(swaggerDocument));
+
+// 3. Rotas da API
+app.use(router);
+
+// 4. Inicialização do servidor e jobs apenas fora do ambiente de testes
+if (process.env.NODE_ENV !== "test") {
+  const port = Number(process.env.PORT || 3000);
+  app.listen(port, () => {
+    console.log(`Server is running on port ${port}`);
+    startSubscriptionJob();
+  });
+}
+
+export { app, prisma };

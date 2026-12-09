@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { parseNotificationText } from "./notificationParser";
+import { parseNotificationText } from "../utils/notificationParser";
 
 describe("parseNotification", () => {
-  it("deve extrair valor, estabelecimento e data do texto da notificação", () => {
+  it("deve extrair valor, estabeleciment'o e data do texto da notificação", () => {
     const result = parseNotificationText(
       "Compra aprovada",
       "Compra aprovada de R$ 89,90 em POSTO SHELL no dia 03/12/2026 às 13:15",

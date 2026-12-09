@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.prisma = void 0;
+exports.prisma = exports.app = void 0;
 require("dotenv/config");
 const cors_1 = __importDefault(require("cors"));
 const express_1 = __importDefault(require("express"));
@@ -33,19 +33,23 @@ const adapter = new adapter_mariadb_1.PrismaMariaDb({
 const prisma = new client_1.PrismaClient({ adapter });
 exports.prisma = prisma;
 const app = (0, express_1.default)();
+exports.app = app;
 const FRONTEND_URL = "https://financial-manager-dusky.vercel.app";
-app.use(express_1.default.json());
+// 1. Middlewares globais primeiro
 app.use((0, cors_1.default)({
     origin: FRONTEND_URL,
 }));
-app.use(routes_js_1.router);
-const port = Number(process.env.PORT || 3000);
-app.listen(port, () => {
-    console.log(`Server is running on port ${port}`);
-});
-app.listen(port, () => {
-    console.log(`Server is running on port ${port}`);
-    (0, subscriptionJob_js_1.startSubscriptionJob)();
-});
+app.use(express_1.default.json());
+// 2. Documentação Swagger
 app.use("/docs", swagger_ui_express_1.default.serve, swagger_ui_express_1.default.setup(swagger_js_1.swaggerDocument));
 app.get("/docs.json", (_req, res) => res.json(swagger_js_1.swaggerDocument));
+// 3. Rotas da API
+app.use(routes_js_1.router);
+// 4. Inicialização do servidor e jobs apenas fora do ambiente de testes
+if (process.env.NODE_ENV !== "test") {
+    const port = Number(process.env.PORT || 3000);
+    app.listen(port, () => {
+        console.log(`Server is running on port ${port}`);
+        (0, subscriptionJob_js_1.startSubscriptionJob)();
+    });
+}
