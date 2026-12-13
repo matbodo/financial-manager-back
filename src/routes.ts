@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { prisma } from "./server.ts";
+import { prisma } from "./server.js";
 import { authLimiter } from "./middlewares/rateLimiter.js";
 import { authMiddleware } from "./middlewares/AuthMiddleware.js";
 import { apiKeyMiddleware } from "./middlewares/apiKeyMiddleware.js";

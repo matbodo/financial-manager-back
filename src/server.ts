@@ -3,10 +3,13 @@ import cors from "cors";
 import express from "express";
 import swaggerUi from "swagger-ui-express";
 import { router } from "./routes.js";
+import { Sentry } from "./lib/sentry.js";
 import { PrismaClient } from "@prisma/client";
 import { swaggerDocument } from "./docs/swagger.js";
+import { httpLogger, logger } from "./lib/logger.js";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { startSubscriptionJob } from "./jobs/subscriptionJob.js";
+import { json } from "zod";
 
 if (!process.env.JWT_SECRET) {
   throw new Error("JWT_SECRET não configurado");
@@ -35,6 +38,7 @@ const app = express();
 const FRONTEND_URL = "https://financial-manager-dusky.vercel.app";
 
 // 1. Middlewares globais primeiro
+app.use(httpLogger);
 app.use(
   cors({
     origin: FRONTEND_URL,
@@ -49,7 +53,22 @@ app.get("/docs.json", (_req, res) => res.json(swaggerDocument));
 // 3. Rotas da API
 app.use(router);
 
-// 4. Inicialização do servidor e jobs apenas fora do ambiente de testes
+// 4. Captura de erros do Sentry (sempre após as rotas)
+Sentry.setupExpressErrorHandler(app);
+
+app.use(
+  (
+    err: Error,
+    _req: express.Request,
+    res: express.Response,
+    _next: express.NextFunction,
+  ) => {
+    logger.error({ err }, "Unhandled application error");
+    res.status(500).json({ message: "Erro interno do servidor" });
+  },
+);
+
+// 6. Inicialização do servidor e jobs apenas fora do ambiente de testes
 if (process.env.NODE_ENV !== "test") {
   const port = Number(process.env.PORT || 3000);
   app.listen(port, () => {
