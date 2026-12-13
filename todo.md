@@ -106,10 +106,10 @@ Este documento detalha o plano de ação técnico para a evolução da API do **
 
 - [x] **Documentação da API com Swagger/OpenAPI**
   - [x] Configurar `swagger-ui-express` para documentar todos os endpoints, corpos de requisição e respostas.
-- [ ] **Testes Automatizados**
+- [x] **Testes Automatizados**
   - [x] Configurar ambiente de testes com `Jest` ou `Vitest` + `Supertest`.
-  - [ ] Escrever testes unitários para a lógica de autenticação e controllers.
-  - [ ] Escrever testes de integração para as rotas principais.
-- [ ] **Monitoramento de Logs e Erros**
-  - [ ] Integrar sistema de logging como `Winston` ou `Pino`.
-  - [ ] Configurar `Sentry` para captura e alerta automático de erros em produção no Render.
+  - [x] Escrever testes unitários para a lógica de autenticação e controllers.
+  - [x] Escrever testes de integração para as rotas principais.
+- [x] **Monitoramento de Logs e Erros**
+  - [x] Integrar sistema de logging como `Winston` ou `Pino`.
+  - [x] Configurar `Sentry` para captura e alerta automático de erros em produção no Render.

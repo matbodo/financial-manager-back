@@ -2,7 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.router = void 0;
 const express_1 = require("express");
-const server_ts_1 = require("./server.ts");
+const server_js_1 = require("./server.js");
 const rateLimiter_js_1 = require("./middlewares/rateLimiter.js");
 const AuthMiddleware_js_1 = require("./middlewares/AuthMiddleware.js");
 const apiKeyMiddleware_js_1 = require("./middlewares/apiKeyMiddleware.js");
@@ -31,7 +31,7 @@ const router = (0, express_1.Router)();
 exports.router = router;
 router.get("/health", async (_req, res) => {
     try {
-        await server_ts_1.prisma.$queryRaw `SELECT 1`;
+        await server_js_1.prisma.$queryRaw `SELECT 1`;
         return res.status(200).json({
             status: "ok",
             database: "connected",

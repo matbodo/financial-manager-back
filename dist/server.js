@@ -9,8 +9,10 @@ const cors_1 = __importDefault(require("cors"));
 const express_1 = __importDefault(require("express"));
 const swagger_ui_express_1 = __importDefault(require("swagger-ui-express"));
 const routes_js_1 = require("./routes.js");
+const sentry_js_1 = require("./lib/sentry.js");
 const client_1 = require("@prisma/client");
 const swagger_js_1 = require("./docs/swagger.js");
+const logger_js_1 = require("./lib/logger.js");
 const adapter_mariadb_1 = require("@prisma/adapter-mariadb");
 const subscriptionJob_js_1 = require("./jobs/subscriptionJob.js");
 if (!process.env.JWT_SECRET) {
@@ -36,6 +38,7 @@ const app = (0, express_1.default)();
 exports.app = app;
 const FRONTEND_URL = "https://financial-manager-dusky.vercel.app";
 // 1. Middlewares globais primeiro
+app.use(logger_js_1.httpLogger);
 app.use((0, cors_1.default)({
     origin: FRONTEND_URL,
 }));
@@ -45,7 +48,13 @@ app.use("/docs", swagger_ui_express_1.default.serve, swagger_ui_express_1.defaul
 app.get("/docs.json", (_req, res) => res.json(swagger_js_1.swaggerDocument));
 // 3. Rotas da API
 app.use(routes_js_1.router);
-// 4. Inicialização do servidor e jobs apenas fora do ambiente de testes
+// 4. Captura de erros do Sentry (sempre após as rotas)
+sentry_js_1.Sentry.setupExpressErrorHandler(app);
+app.use((err, _req, res, _next) => {
+    logger_js_1.logger.error({ err }, "Unhandled application error");
+    res.status(500).json({ message: "Erro interno do servidor" });
+});
+// 6. Inicialização do servidor e jobs apenas fora do ambiente de testes
 if (process.env.NODE_ENV !== "test") {
     const port = Number(process.env.PORT || 3000);
     app.listen(port, () => {
