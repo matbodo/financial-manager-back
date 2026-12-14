@@ -2,6 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ExpensesController = void 0;
 const node_crypto_1 = require("node:crypto");
+const sentry_js_1 = require("../lib/sentry.js");
+const logger_js_1 = require("../lib/logger.js");
 const server_js_1 = require("../server.js");
 const expenseSchema_js_1 = require("../schemas/expenseSchema.js");
 const buildListQuery_js_1 = require("../utils/buildListQuery.js");
@@ -122,7 +124,8 @@ exports.ExpensesController = {
             return res.status(201).json(expense);
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao criar gasto");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro interno do servidor" });
         }
     },
@@ -148,7 +151,8 @@ exports.ExpensesController = {
                 .json((0, buildListQuery_js_1.formatPaginationResponse)(expenses, totalItems, query.pagination.page, query.pagination.limit));
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao listar gastos");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro interno do servidor" });
         }
     },
@@ -240,7 +244,8 @@ exports.ExpensesController = {
             return res.status(200).json(gastoUpdated);
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao atualizar gasto");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro interno do servidor" });
         }
     },
@@ -283,6 +288,8 @@ exports.ExpensesController = {
             return res.status(200).json({ message: "Gasto deletado com sucesso" });
         }
         catch (error) {
+            logger_js_1.logger.error({ err: error }, "Erro ao excluir gasto");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro interno do servidor" });
         }
     },
@@ -329,7 +336,8 @@ exports.ExpensesController = {
             });
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao excluir parcelamento");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro interno do servidor" });
         }
     },

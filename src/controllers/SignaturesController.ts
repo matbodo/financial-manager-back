@@ -1,4 +1,6 @@
 import type { Request, Response } from "express";
+import { Sentry } from "../lib/sentry.js";
+import { logger } from "../lib/logger.js";
 import { prisma } from "../server.js";
 import {
   updateSignatureSchema,
@@ -62,7 +64,8 @@ export const SignaturesController = {
 
       return res.status(201).json(signature);
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao criar assinatura");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro interno do servidor" });
     }
   },
@@ -97,7 +100,8 @@ export const SignaturesController = {
           ),
         );
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao listar assinaturas");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro interno do servidor" });
     }
   },
@@ -172,7 +176,8 @@ export const SignaturesController = {
 
       return res.status(200).json(signatureUpdated);
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao atualizar assinatura");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro interno do servidor" });
     }
   },
@@ -204,6 +209,8 @@ export const SignaturesController = {
 
       return res.status(200).json({ message: "Assinatura deletada" });
     } catch (error) {
+      logger.error({ err: error }, "Erro ao excluir assinatura");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro interno do servidor" });
     }
   },

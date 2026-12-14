@@ -1,5 +1,7 @@
 import type { Request, Response } from "express";
 import { randomUUID } from "node:crypto";
+import { Sentry } from "../lib/sentry.js";
+import { logger } from "../lib/logger.js";
 import { prisma } from "../server.js";
 import {
   createExpenseSchema,
@@ -174,7 +176,8 @@ export const ExpensesController = {
 
       return res.status(201).json(expense);
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao criar gasto");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro interno do servidor" });
     }
   },
@@ -209,7 +212,8 @@ export const ExpensesController = {
           ),
         );
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao listar gastos");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro interno do servidor" });
     }
   },
@@ -315,7 +319,8 @@ export const ExpensesController = {
 
       return res.status(200).json(gastoUpdated);
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao atualizar gasto");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro interno do servidor" });
     }
   },
@@ -363,6 +368,8 @@ export const ExpensesController = {
 
       return res.status(200).json({ message: "Gasto deletado com sucesso" });
     } catch (error) {
+      logger.error({ err: error }, "Erro ao excluir gasto");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro interno do servidor" });
     }
   },
@@ -419,7 +426,8 @@ export const ExpensesController = {
         deletedCount: installments.length,
       });
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao excluir parcelamento");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro interno do servidor" });
     }
   },

@@ -2,6 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AccountController = void 0;
 const zod_1 = require("zod");
+const sentry_js_1 = require("../lib/sentry.js");
+const logger_js_1 = require("../lib/logger.js");
 const server_1 = require("../server");
 const createAccountSchema = zod_1.z.object({
     name: zod_1.z.string().min(1, "Nome da conta é obrigatório"),
@@ -29,7 +31,8 @@ exports.AccountController = {
             if (error instanceof zod_1.z.ZodError) {
                 return res.status(400).json({ message: error.issues });
             }
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao criar conta");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro ao criar conta" });
         }
     },
@@ -47,7 +50,8 @@ exports.AccountController = {
             });
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao listar contas");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro ao listar contas" });
         }
     },
@@ -69,7 +73,8 @@ exports.AccountController = {
             return res.status(200).json(updated);
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao atualizar conta");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro ao atualizar conta" });
         }
     },
@@ -87,7 +92,8 @@ exports.AccountController = {
             return res.status(204).send();
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao excluir conta");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro ao excluir conta" });
         }
     },

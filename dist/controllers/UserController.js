@@ -2,6 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserController = void 0;
 exports.hashApiKey = hashApiKey;
+const sentry_js_1 = require("../lib/sentry.js");
+const logger_js_1 = require("../lib/logger.js");
 const userSchema_js_1 = require("../schemas/userSchema.js");
 const server_1 = require("../server");
 const crypto_1 = require("crypto");
@@ -76,7 +78,8 @@ exports.UserController = {
             });
         }
         catch (error) {
-            console.error();
+            logger_js_1.logger.error({ err: error }, "Erro ao atualizar preferência de captura");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro interno do servidor" });
         }
     },
@@ -102,7 +105,8 @@ exports.UserController = {
             });
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao gerar API Key");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro ao gerar API Key" });
         }
     },
@@ -120,7 +124,8 @@ exports.UserController = {
             return res.status(201).json({ message: "API Key revogada com sucesso" });
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao revogar API Key");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro ao revogar API Key" });
         }
     },

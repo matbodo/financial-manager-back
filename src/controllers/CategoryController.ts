@@ -1,4 +1,6 @@
 import { Response, Request } from "express";
+import { Sentry } from "../lib/sentry.js";
+import { logger } from "../lib/logger.js";
 import { prisma } from "../server";
 
 export class CategoryController {
@@ -18,7 +20,8 @@ export class CategoryController {
 
       return res.status(201).json(category);
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao criar categoria");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro ao criar categoria" });
     }
   }
@@ -33,7 +36,8 @@ export class CategoryController {
 
       return res.status(200).json(categories);
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao listar categorias");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro ao listar categorias" });
     }
   }
@@ -59,7 +63,8 @@ export class CategoryController {
 
       return res.status(200).json(updatedCategory);
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao atualizar categoria");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro ao atualizar categoria" });
     }
   }
@@ -84,7 +89,8 @@ export class CategoryController {
         .status(200)
         .json({ message: "Categoria deletada com sucesso" });
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao deletar categoria");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro ao deletar categoria" });
     }
   }

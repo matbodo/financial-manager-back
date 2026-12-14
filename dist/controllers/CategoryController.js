@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CategoryController = void 0;
+const sentry_js_1 = require("../lib/sentry.js");
+const logger_js_1 = require("../lib/logger.js");
 const server_1 = require("../server");
 class CategoryController {
     static async create(req, res) {
@@ -18,7 +20,8 @@ class CategoryController {
             return res.status(201).json(category);
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao criar categoria");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro ao criar categoria" });
         }
     }
@@ -31,7 +34,8 @@ class CategoryController {
             return res.status(200).json(categories);
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao listar categorias");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro ao listar categorias" });
         }
     }
@@ -53,7 +57,8 @@ class CategoryController {
             return res.status(200).json(updatedCategory);
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao atualizar categoria");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro ao atualizar categoria" });
         }
     }
@@ -75,7 +80,8 @@ class CategoryController {
                 .json({ message: "Categoria deletada com sucesso" });
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao deletar categoria");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro ao deletar categoria" });
         }
     }

@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SignaturesController = void 0;
+const sentry_js_1 = require("../lib/sentry.js");
+const logger_js_1 = require("../lib/logger.js");
 const server_js_1 = require("../server.js");
 const signatureSchema_js_1 = require("../schemas/signatureSchema.js");
 const buildListQuery_js_1 = require("../utils/buildListQuery.js");
@@ -43,7 +45,8 @@ exports.SignaturesController = {
             return res.status(201).json(signature);
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao criar assinatura");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro interno do servidor" });
         }
     },
@@ -69,7 +72,8 @@ exports.SignaturesController = {
                 .json((0, buildListQuery_js_1.formatPaginationResponse)(signatures, totalItems, query.pagination.page, query.pagination.limit));
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao listar assinaturas");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro interno do servidor" });
         }
     },
@@ -126,7 +130,8 @@ exports.SignaturesController = {
             return res.status(200).json(signatureUpdated);
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao atualizar assinatura");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro interno do servidor" });
         }
     },
@@ -153,6 +158,8 @@ exports.SignaturesController = {
             return res.status(200).json({ message: "Assinatura deletada" });
         }
         catch (error) {
+            logger_js_1.logger.error({ err: error }, "Erro ao excluir assinatura");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro interno do servidor" });
         }
     },

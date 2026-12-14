@@ -1,4 +1,6 @@
 import type { Request, Response } from "express";
+import { Sentry } from "../lib/sentry.js";
+import { logger } from "../lib/logger.js";
 import { updateCapturePreferenceSchema } from "../schemas/userSchema.js";
 import { prisma } from "../server";
 import { createHash, randomBytes } from "crypto";
@@ -89,7 +91,8 @@ export const UserController = {
         user: updatedUser,
       });
     } catch (error) {
-      console.error();
+      logger.error({ err: error }, "Erro ao atualizar preferência de captura");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro interno do servidor" });
     }
   },
@@ -119,7 +122,8 @@ export const UserController = {
         prefix: apiKeyPrefix,
       });
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao gerar API Key");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro ao gerar API Key" });
     }
   },
@@ -139,7 +143,8 @@ export const UserController = {
 
       return res.status(201).json({ message: "API Key revogada com sucesso" });
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao revogar API Key");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro ao revogar API Key" });
     }
   },

@@ -1,5 +1,7 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
+import { Sentry } from "../lib/sentry.js";
+import { logger } from "../lib/logger.js";
 import { prisma } from "../server";
 
 const createAccountSchema = z.object({
@@ -31,7 +33,8 @@ export const AccountController = {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: error.issues });
       }
-      console.error(error);
+      logger.error({ err: error }, "Erro ao criar conta");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro ao criar conta" });
     }
   },
@@ -54,7 +57,8 @@ export const AccountController = {
         accounts,
       });
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao listar contas");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro ao listar contas" });
     }
   },
@@ -80,7 +84,8 @@ export const AccountController = {
 
       return res.status(200).json(updated);
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao atualizar conta");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro ao atualizar conta" });
     }
   },
@@ -101,7 +106,8 @@ export const AccountController = {
       await prisma.account.delete({ where: { id } });
       return res.status(204).send();
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao excluir conta");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro ao excluir conta" });
     }
   },

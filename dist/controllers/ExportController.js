@@ -4,6 +4,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ExportController = void 0;
+const sentry_js_1 = require("../lib/sentry.js");
+const logger_js_1 = require("../lib/logger.js");
 const server_js_1 = require("../server.js");
 const pdfkit_1 = __importDefault(require("pdfkit"));
 exports.ExportController = {
@@ -91,8 +93,8 @@ exports.ExportController = {
             return res.status(200).send(csvContent);
         }
         catch (error) {
-            console.error(error);
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao exportar arquivo CSV");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro ao exportar arquivo CSV" });
         }
     },
@@ -273,7 +275,8 @@ exports.ExportController = {
             doc.end();
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao exportar arquivo PDF");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro ao exportar arquivo pdf" });
         }
     },

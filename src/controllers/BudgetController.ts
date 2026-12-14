@@ -1,4 +1,6 @@
 import { Request, Response } from "express";
+import { Sentry } from "../lib/sentry.js";
+import { logger } from "../lib/logger.js";
 import { prisma } from "../server";
 
 export class BudgetController {
@@ -28,7 +30,8 @@ export class BudgetController {
 
       return res.status(200).json(budget);
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao definir orçamento");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro ao definir orçamento" });
     }
   }
@@ -91,7 +94,8 @@ export class BudgetController {
         budgets: statusReport,
       });
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao consultar status do orçamento");
+      Sentry.captureException(error);
       return res
         .status(500)
         .json({ message: "Erro ao consultar status do orçamento" });

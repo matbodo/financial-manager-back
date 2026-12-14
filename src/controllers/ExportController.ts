@@ -1,4 +1,6 @@
 import type { Request, Response } from "express";
+import { Sentry } from "../lib/sentry.js";
+import { logger } from "../lib/logger.js";
 import { prisma } from "../server.js";
 import PDFDocument from "pdfkit";
 
@@ -101,8 +103,8 @@ export const ExportController = {
 
       return res.status(200).send(csvContent);
     } catch (error) {
-      console.error(error);
-      console.error(error);
+      logger.error({ err: error }, "Erro ao exportar arquivo CSV");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro ao exportar arquivo CSV" });
     }
   },
@@ -326,7 +328,8 @@ export const ExportController = {
       // Finaliza o stream e envia o PDF completo
       doc.end();
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao exportar arquivo PDF");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro ao exportar arquivo pdf" });
     }
   },

@@ -1,5 +1,7 @@
 import type { Request, Response } from "express";
 import { prisma } from "../server.js";
+import { Sentry } from "../lib/sentry.js";
+import { logger } from "../lib/logger.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
@@ -68,7 +70,8 @@ export const AuthController = {
         },
       });
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao realizar login");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro interno do servidor" });
     }
   },
@@ -112,7 +115,8 @@ export const AuthController = {
         },
       });
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao registrar usuário");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro interno do servidor" });
     }
   },
@@ -185,7 +189,8 @@ export const AuthController = {
 
       return res.status(200).json({ message: "Logout realizado com sucesso" });
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao realizar logout");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro ao realizar logout" });
     }
   },
@@ -233,7 +238,8 @@ export const AuthController = {
         message: "Se o e-mail existir, um link de recuperação foi enviado.",
       });
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao enviar e-mail de recuperação");
+      Sentry.captureException(error);
       return res
         .status(500)
         .json({ message: "Erro ao tentar enviar e-mail de recuperação" });
@@ -271,7 +277,8 @@ export const AuthController = {
 
       return res.status(200).json({ message: "Senha redefinida com sucesso" });
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao definir a senha");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro ao definir a senha" });
     }
   },

@@ -1,4 +1,6 @@
 import type { Request, Response } from "express";
+import { Sentry } from "../lib/sentry.js";
+import { logger } from "../lib/logger.js";
 import { parseStatementFile } from "../utils/statementParser.js";
 import { createHash } from "node:crypto";
 import { prisma } from "../server.js";
@@ -176,7 +178,8 @@ export const ImportController = {
         ),
       });
     } catch (error) {
-      console.error(error);
+      logger.error({ err: error }, "Erro ao importar fatura");
+      Sentry.captureException(error);
       return res.status(500).json({ message: "Erro ao importar fatura" });
     }
   },

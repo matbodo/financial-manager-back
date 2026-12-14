@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ImportController = void 0;
+const sentry_js_1 = require("../lib/sentry.js");
+const logger_js_1 = require("../lib/logger.js");
 const statementParser_js_1 = require("../utils/statementParser.js");
 const node_crypto_1 = require("node:crypto");
 const server_js_1 = require("../server.js");
@@ -123,7 +125,8 @@ exports.ImportController = {
             });
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao importar fatura");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro ao importar fatura" });
         }
     },

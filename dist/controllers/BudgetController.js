@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BudgetController = void 0;
+const sentry_js_1 = require("../lib/sentry.js");
+const logger_js_1 = require("../lib/logger.js");
 const server_1 = require("../server");
 class BudgetController {
     static async create(req, res) {
@@ -28,7 +30,8 @@ class BudgetController {
             return res.status(200).json(budget);
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao definir orçamento");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro ao definir orçamento" });
         }
     }
@@ -81,7 +84,8 @@ class BudgetController {
             });
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao consultar status do orçamento");
+            sentry_js_1.Sentry.captureException(error);
             return res
                 .status(500)
                 .json({ message: "Erro ao consultar status do orçamento" });

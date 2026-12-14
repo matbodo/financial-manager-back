@@ -1,5 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { hashApiKey } from "../controllers/UserController.js";
+import { Sentry } from "../lib/sentry.js";
+import { logger } from "../lib/logger.js";
 import { prisma } from "../server.js";
 
 export async function apiKeyMiddleware(
@@ -30,7 +32,8 @@ export async function apiKeyMiddleware(
     req.user = { id: user.id, email: user.email ?? "" };
     return next();
   } catch (error) {
-    console.error();
+    logger.error({ err: error }, "Erro interno ao validar API Key");
+    Sentry.captureException(error);
     return res.status(500).json({ message: "Erro interno ao validar API Key" });
   }
 }

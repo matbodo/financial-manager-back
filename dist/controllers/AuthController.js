@@ -5,6 +5,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthController = void 0;
 const server_js_1 = require("../server.js");
+const sentry_js_1 = require("../lib/sentry.js");
+const logger_js_1 = require("../lib/logger.js");
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const bcrypt_1 = __importDefault(require("bcrypt"));
 const crypto_1 = __importDefault(require("crypto"));
@@ -48,7 +50,8 @@ exports.AuthController = {
             });
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao realizar login");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro interno do servidor" });
         }
     },
@@ -81,7 +84,8 @@ exports.AuthController = {
             });
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao registrar usuário");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro interno do servidor" });
         }
     },
@@ -136,7 +140,8 @@ exports.AuthController = {
             return res.status(200).json({ message: "Logout realizado com sucesso" });
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao realizar logout");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro ao realizar logout" });
         }
     },
@@ -175,7 +180,8 @@ exports.AuthController = {
             });
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao enviar e-mail de recuperação");
+            sentry_js_1.Sentry.captureException(error);
             return res
                 .status(500)
                 .json({ message: "Erro ao tentar enviar e-mail de recuperação" });
@@ -208,7 +214,8 @@ exports.AuthController = {
             return res.status(200).json({ message: "Senha redefinida com sucesso" });
         }
         catch (error) {
-            console.error(error);
+            logger_js_1.logger.error({ err: error }, "Erro ao definir a senha");
+            sentry_js_1.Sentry.captureException(error);
             return res.status(500).json({ message: "Erro ao definir a senha" });
         }
     },

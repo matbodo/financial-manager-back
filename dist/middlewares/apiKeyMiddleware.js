@@ -2,6 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.apiKeyMiddleware = apiKeyMiddleware;
 const UserController_js_1 = require("../controllers/UserController.js");
+const sentry_js_1 = require("../lib/sentry.js");
+const logger_js_1 = require("../lib/logger.js");
 const server_js_1 = require("../server.js");
 async function apiKeyMiddleware(req, res, next) {
     try {
@@ -23,7 +25,8 @@ async function apiKeyMiddleware(req, res, next) {
         return next();
     }
     catch (error) {
-        console.error();
+        logger_js_1.logger.error({ err: error }, "Erro interno ao validar API Key");
+        sentry_js_1.Sentry.captureException(error);
         return res.status(500).json({ message: "Erro interno ao validar API Key" });
     }
 }
