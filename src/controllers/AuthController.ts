@@ -1,15 +1,11 @@
 import type { Request, Response } from "express";
-import { prisma } from "../server.js";
+import { sendEmail } from "../utils/sendEmail.js";
 import { Sentry } from "../lib/sentry.js";
 import { logger } from "../lib/logger.js";
+import { prisma } from "../server.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
-import {
-  refreshTokenSchema,
-  resetPasswordSchema,
-} from "../schemas/authSchema.js";
-import { sendEmail } from "../utils/sendEmail.js";
 
 async function generateAndSaveRefreshToken(userId: number): Promise<string> {
   const refreshToken = jwt.sign(
@@ -221,7 +217,11 @@ export const AuthController = {
         },
       });
 
-      const resetUrl = `http://localhost:5173/reset-password?token=${resetToken}`;
+      const frontendUrl =
+        process.env.FRONTEND_URL ||
+        "https://financial-manager-dusky.vercel.app";
+
+      const resetUrl = `${frontendUrl}/reset-password?token=${resetToken}`;
 
       await sendEmail({
         to: user.email!,

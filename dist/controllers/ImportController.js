@@ -46,7 +46,6 @@ exports.ImportController = {
                     message: "Nenhuma compra válida encontrada no arquivo enviado",
                 });
             }
-            // Gera os external_ids e verifica quais já existem no banco
             const prepared = parsed.map((item) => ({
                 ...item,
                 external_id: buildExternalId(card.id, item.date, item.name, item.value, item.external_id),
@@ -67,7 +66,6 @@ exports.ImportController = {
                     skipped_duplicates: prepared.length,
                 });
             }
-            // Agrupa o total a incrementar por período (mês/ano) da fatura
             const periodTotals = new Map();
             const itemsWithPeriod = newTransactions.map((item) => {
                 const { month, year } = (0, installmentHelper_js_1.getStartingInvoicePeriod)(item.date, card.closing_day);
@@ -78,7 +76,6 @@ exports.ImportController = {
                 return { ...item, month, year, key };
             });
             await server_js_1.prisma.$transaction(async (tx) => {
-                // 1. Cria/atualiza cada fatura afetada em paralelo
                 const periods = Array.from(periodTotals.entries());
                 const invoices = await Promise.all(periods.map(([, p]) => tx.invoice.upsert({
                     where: {
@@ -95,8 +92,8 @@ exports.ImportController = {
                         credit_card_id: card.id,
                         month: p.month,
                         year: p.year,
-                        closing_date: (0, installmentHelper_js_1.getClampedDate)(p.year, p.month, card.closing_day),
-                        due_date: (0, installmentHelper_js_1.getClampedDate)(p.year, p.month, card.due_day),
+                        closing_date: (0, installmentHelper_js_1.getClampedDate)(p.year, p.month - 1, card.closing_day),
+                        due_date: (0, installmentHelper_js_1.getClampedDate)(p.year, p.month - 1, card.due_day),
                         total_amount: p.total,
                         status: "OPEN",
                     },
@@ -105,7 +102,6 @@ exports.ImportController = {
                 periods.forEach(([key], idx) => {
                     invoiceIdByKey.set(key, invoices[idx].id);
                 });
-                // 2. Insere todos os gastos importados de uma só vez
                 await tx.expense.createMany({
                     data: itemsWithPeriod.map((item) => ({
                         name: item.name,

@@ -52,7 +52,7 @@ class BudgetController {
                 by: ["category_id"],
                 where: {
                     user_id: userId,
-                    created_at: {
+                    date: {
                         gte: startDate,
                         lt: endDate,
                     },

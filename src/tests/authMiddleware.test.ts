@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import type { NextFunction, Request, Response } from "express";
-import { authMiddleware } from "../middlewares/authMiddleware.js";
+import { authMiddleware } from "../middlewares/AuthMiddleware.js";
 import { describe, expect, it, vi } from "vitest";
 
 function createMockRes() {

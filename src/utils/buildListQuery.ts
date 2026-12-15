@@ -25,8 +25,8 @@ export function buildListQuery(req: Request, options: BuildQueryOptions) {
     user_id: userId,
   };
 
-  if (req.query.categoryId) {
-    where.categoryId = Number(req.query.categoryId);
+  if (req.query.category_id) {
+    where.category_id = Number(req.query.category_id);
   }
 
   const startDate = req.query.startDate as string | undefined;

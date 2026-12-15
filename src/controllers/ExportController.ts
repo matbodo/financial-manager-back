@@ -190,7 +190,7 @@ export const ExportController = {
           ? `relatorio-financeiro-${String(month).padStart(2, "0")}-${year}.pdf`
           : "relatorio-financeiro.pdf";
 
-      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader("Content-Type", "application/pdf; charset=utf-8");
       res.setHeader(
         "Content-Disposition",
         `attachment; filename="${fileName}"`,

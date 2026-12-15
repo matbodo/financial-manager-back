@@ -111,7 +111,7 @@ export const InvestimentsController = {
         });
       }
 
-      const validation = updateInvestimentSchema.safeParse(req.params.id);
+      const validation = updateInvestimentSchema.safeParse(req.body);
 
       if (!validation.success) {
         return res.status(400).json({

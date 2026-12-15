@@ -4,13 +4,13 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthController = void 0;
-const server_js_1 = require("../server.js");
+const sendEmail_js_1 = require("../utils/sendEmail.js");
 const sentry_js_1 = require("../lib/sentry.js");
 const logger_js_1 = require("../lib/logger.js");
+const server_js_1 = require("../server.js");
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const bcrypt_1 = __importDefault(require("bcrypt"));
 const crypto_1 = __importDefault(require("crypto"));
-const sendEmail_js_1 = require("../utils/sendEmail.js");
 async function generateAndSaveRefreshToken(userId) {
     const refreshToken = jsonwebtoken_1.default.sign({ id: userId }, process.env.REFRESH_TOKEN_SECRET, { expiresIn: "7d" });
     const expiresAt = new Date();
@@ -164,7 +164,9 @@ exports.AuthController = {
                     resetTokenExpires,
                 },
             });
-            const resetUrl = `http://localhost:5173/reset-password?token=${resetToken}`;
+            const frontendUrl = process.env.FRONTEND_URL ||
+                "https://financial-manager-dusky.vercel.app";
+            const resetUrl = `${frontendUrl}/reset-password?token=${resetToken}`;
             await (0, sendEmail_js_1.sendEmail)({
                 to: user.email,
                 subject: "Recuperação de senha",

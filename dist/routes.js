@@ -52,6 +52,8 @@ router.post("/login", rateLimiter_js_1.authLimiter, (0, validateSchema_js_1.vali
 router.post("/register", rateLimiter_js_1.authLimiter, (0, validateSchema_js_1.validateSchema)(authSchema_js_1.registerSchema), AuthController_js_1.AuthController.register);
 router.post("/forgot-password", rateLimiter_js_1.authLimiter, (0, validateSchema_js_1.validateSchema)(authSchema_js_1.forgotPasswordSchema), AuthController_js_1.AuthController.forgotPassword);
 router.post("/reset-password", (0, validateSchema_js_1.validateSchema)(authSchema_js_1.resetPasswordSchema), AuthController_js_1.AuthController.resetPassword);
+router.post("/refresh-token", (0, validateSchema_js_1.validateSchema)(authSchema_js_1.refreshTokenSchema), AuthController_js_1.AuthController.refreshToken);
+router.post("/logout", (0, validateSchema_js_1.validateSchema)(authSchema_js_1.refreshTokenSchema), AuthController_js_1.AuthController.logout);
 router.post("/budgets", AuthMiddleware_js_1.authMiddleware, BudgetController_js_1.BudgetController.create);
 router.get("/budgets/status", AuthMiddleware_js_1.authMiddleware, BudgetController_js_1.BudgetController.getStatus);
 router.patch("/usuarios/renda", AuthMiddleware_js_1.authMiddleware, UserController_js_1.UserController.updateIncome);

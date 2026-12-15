@@ -63,7 +63,6 @@ export const ExpensesController = {
 
         const createdExpenses = await prisma.$transaction(
           async (tx) => {
-            // 1. Prepara os dados de cada mês e cria/atualiza todas as faturas em paralelo (1 viagem de rede)
             const invoices = await Promise.all(
               Array.from({ length: installments }, (_, i) => {
                 const { month, year } = addMonthsToPeriod(
@@ -74,10 +73,10 @@ export const ExpensesController = {
                 const installmentValue = installmentValues[i]!;
                 const closingDate = getClampedDate(
                   year,
-                  month,
+                  month - 1,
                   card.closing_day,
                 );
-                const dueDate = getClampedDate(year, month, card.due_day);
+                const dueDate = getClampedDate(year, month - 1, card.due_day);
 
                 return tx.invoice.upsert({
                   where: {

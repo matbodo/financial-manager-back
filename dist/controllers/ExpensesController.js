@@ -34,12 +34,11 @@ exports.ExpensesController = {
                 const installmentValues = (0, installmentHelper_js_1.splitInstallments)(value, installments);
                 const groupId = installments > 1 ? (0, node_crypto_1.randomUUID)() : null;
                 const createdExpenses = await server_js_1.prisma.$transaction(async (tx) => {
-                    // 1. Prepara os dados de cada mês e cria/atualiza todas as faturas em paralelo (1 viagem de rede)
                     const invoices = await Promise.all(Array.from({ length: installments }, (_, i) => {
                         const { month, year } = (0, installmentHelper_js_1.addMonthsToPeriod)(startPeriod.month, startPeriod.year, i);
                         const installmentValue = installmentValues[i];
-                        const closingDate = (0, installmentHelper_js_1.getClampedDate)(year, month, card.closing_day);
-                        const dueDate = (0, installmentHelper_js_1.getClampedDate)(year, month, card.due_day);
+                        const closingDate = (0, installmentHelper_js_1.getClampedDate)(year, month - 1, card.closing_day);
+                        const dueDate = (0, installmentHelper_js_1.getClampedDate)(year, month - 1, card.due_day);
                         return tx.invoice.upsert({
                             where: {
                                 credit_card_id_month_year: {

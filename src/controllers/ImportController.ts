@@ -63,7 +63,6 @@ export const ImportController = {
         });
       }
 
-      // Gera os external_ids e verifica quais já existem no banco
       const prepared = parsed.map((item) => ({
         ...item,
         external_id: buildExternalId(
@@ -96,7 +95,6 @@ export const ImportController = {
         });
       }
 
-      // Agrupa o total a incrementar por período (mês/ano) da fatura
       const periodTotals = new Map<
         string,
         { month: number; year: number; total: number }
@@ -117,7 +115,6 @@ export const ImportController = {
 
       await prisma.$transaction(
         async (tx) => {
-          // 1. Cria/atualiza cada fatura afetada em paralelo
           const periods = Array.from(periodTotals.entries());
           const invoices = await Promise.all(
             periods.map(([, p]) =>
@@ -138,10 +135,10 @@ export const ImportController = {
                   year: p.year,
                   closing_date: getClampedDate(
                     p.year,
-                    p.month,
+                    p.month - 1,
                     card.closing_day,
                   ),
-                  due_date: getClampedDate(p.year, p.month, card.due_day),
+                  due_date: getClampedDate(p.year, p.month - 1, card.due_day),
                   total_amount: p.total,
                   status: "OPEN",
                 },
@@ -154,7 +151,6 @@ export const ImportController = {
             invoiceIdByKey.set(key, invoices[idx]!.id);
           });
 
-          // 2. Insere todos os gastos importados de uma só vez
           await tx.expense.createMany({
             data: itemsWithPeriod.map((item) => ({
               name: item.name,

@@ -87,7 +87,7 @@ exports.InvestimentsController = {
                     message: "ID de investimento inválido",
                 });
             }
-            const validation = investimentSchema_js_1.updateInvestimentSchema.safeParse(req.params.id);
+            const validation = investimentSchema_js_1.updateInvestimentSchema.safeParse(req.body);
             if (!validation.success) {
                 return res.status(400).json({
                     message: "Dados inválidos",

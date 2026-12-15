@@ -164,7 +164,7 @@ exports.ExportController = {
             const fileName = month && year
                 ? `relatorio-financeiro-${String(month).padStart(2, "0")}-${year}.pdf`
                 : "relatorio-financeiro.pdf";
-            res.setHeader("Content-Type", "text/csv; charset=utf-8");
+            res.setHeader("Content-Type", "application/pdf; charset=utf-8");
             res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
             const doc = new pdfkit_1.default({ margin: 40, size: "A4" });
             doc.pipe(res);

@@ -82,6 +82,16 @@ router.post(
   validateSchema(resetPasswordSchema),
   AuthController.resetPassword,
 );
+router.post(
+  "/refresh-token",
+  validateSchema(refreshTokenSchema),
+  AuthController.refreshToken,
+);
+router.post(
+  "/logout",
+  validateSchema(refreshTokenSchema),
+  AuthController.logout,
+);
 
 router.post("/budgets", authMiddleware, BudgetController.create);
 router.get("/budgets/status", authMiddleware, BudgetController.getStatus);
