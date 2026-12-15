@@ -96,6 +96,7 @@ router.post(
 router.post("/budgets", authMiddleware, BudgetController.create);
 router.get("/budgets/status", authMiddleware, BudgetController.getStatus);
 
+router.get("/usuarios/me", authMiddleware, UserController.me);
 router.patch("/usuarios/renda", authMiddleware, UserController.updateIncome);
 router.patch(
   "/usuarios/preferencia-captura",

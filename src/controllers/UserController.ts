@@ -148,4 +148,25 @@ export const UserController = {
       return res.status(500).json({ message: "Erro ao revogar API Key" });
     }
   },
+
+  async me(req: Request, res: Response) {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user!.id },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        income: true,
+        capture_method: true,
+        api_key_prefix: true,
+        api_key_created_at: true,
+      },
+    });
+
+    if (!user) {
+      return res.status(404).json({ message: "Usuário não encontrado" });
+    }
+
+    return res.status(200).json(user);
+  },
 };

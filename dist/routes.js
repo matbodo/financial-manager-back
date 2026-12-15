@@ -56,6 +56,7 @@ router.post("/refresh-token", (0, validateSchema_js_1.validateSchema)(authSchema
 router.post("/logout", (0, validateSchema_js_1.validateSchema)(authSchema_js_1.refreshTokenSchema), AuthController_js_1.AuthController.logout);
 router.post("/budgets", AuthMiddleware_js_1.authMiddleware, BudgetController_js_1.BudgetController.create);
 router.get("/budgets/status", AuthMiddleware_js_1.authMiddleware, BudgetController_js_1.BudgetController.getStatus);
+router.get("/usuarios/me", AuthMiddleware_js_1.authMiddleware, UserController_js_1.UserController.me);
 router.patch("/usuarios/renda", AuthMiddleware_js_1.authMiddleware, UserController_js_1.UserController.updateIncome);
 router.patch("/usuarios/preferencia-captura", AuthMiddleware_js_1.authMiddleware, (0, validateSchema_js_1.validateSchema)(userSchema_js_1.updateCapturePreferenceSchema), UserController_js_1.UserController.updateCapturePreference);
 router.post("/assinaturas", AuthMiddleware_js_1.authMiddleware, SignaturesController_js_1.SignaturesController.create);

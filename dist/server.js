@@ -37,10 +37,15 @@ exports.prisma = prisma;
 const app = (0, express_1.default)();
 exports.app = app;
 const FRONTEND_URL = "https://financial-manager-dusky.vercel.app";
-// 1. Middlewares globais primeiro
+const allowedOrigins = [
+    process.env.FRONTEND_URL || "https://financial-manager-dusky.vercel.app",
+    "http://localhost:5173",
+    "http://localhost:3001",
+];
+// 1. Middlewares globais
 app.use(logger_js_1.httpLogger);
 app.use((0, cors_1.default)({
-    origin: FRONTEND_URL,
+    origin: allowedOrigins,
 }));
 app.use(express_1.default.json());
 // 2. Documentação Swagger

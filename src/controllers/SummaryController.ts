@@ -1,6 +1,5 @@
 import type { Request, Response } from "express";
 import { prisma } from "../server.js";
-import ca from "zod/v4/locales/ca.cjs";
 import { validate } from "node-cron";
 
 export const SummaryController = {

@@ -37,11 +37,17 @@ const prisma = new PrismaClient({ adapter });
 const app = express();
 const FRONTEND_URL = "https://financial-manager-dusky.vercel.app";
 
-// 1. Middlewares globais primeiro
+const allowedOrigins = [
+  process.env.FRONTEND_URL || "https://financial-manager-dusky.vercel.app",
+  "http://localhost:5173",
+  "http://localhost:3001",
+];
+
+// 1. Middlewares globais
 app.use(httpLogger);
 app.use(
   cors({
-    origin: FRONTEND_URL,
+    origin: allowedOrigins,
   }),
 );
 app.use(express.json());
