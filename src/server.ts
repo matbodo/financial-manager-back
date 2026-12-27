@@ -35,6 +35,7 @@ const adapter = new PrismaMariaDb({
 const prisma = new PrismaClient({ adapter });
 
 const app = express();
+app.set("trust proxy", 1);
 const FRONTEND_URL = "https://financial-manager-dusky.vercel.app";
 
 const allowedOrigins = [
